@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up - Todo App</title>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/semantic-ui@2.4.2/dist/semantic.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/semantic-ui@2.4.2/dist/semantic.min.js"></script>
+    <style>
+        .signup-container { max-width: 400px; margin: 100px auto; }
+        .flash-message { margin-bottom: 20px; }
+    </style>
+</head>
+
+<body>
+    <div class="signup-container">
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-message">
+                    {% for category, message in messages %}
+                        <div class="ui {{ category }} message">
+                            <i class="close icon"></i>
+                            <div class="header">{{ message }}</div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <div class="ui segment">
+            <h1 class="ui center aligned header">
+                <i class="user plus icon"></i>
+                <div class="content">
+                    Sign Up
+                    <div class="sub header">Create a new account</div>
+                </div>
+            </h1>
+
+            <form class="ui form" action="/signup" method="post">
+                <div class="field">
+                    <label>Username</label>
+                    <input type="text" name="username" placeholder="Enter your username" required>
+                </div>
+                <div class="field">
+                    <label>Email</label>
+                    <input type="email" name="email" placeholder="Enter your email" required>
+                </div>
+                <div class="field">
+                    <label>Password</label>
+                    <input type="password" name="password" placeholder="Enter your password" required>
+                </div>
+                <div class="field">
+                    <label>Confirm Password</label>
+                    <input type="password" name="confirm_password" placeholder="Confirm your password" required>
+                </div>
+                <button class="ui green fluid button" type="submit">
+                    <i class="user plus icon"></i> Sign Up
+                </button>
+            </form>
+
+            <div class="ui divider"></div>
+
+            <p class="ui center aligned text">
+                Already have an account? <a href="{{ url_for('login') }}">Login here</a>
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // Close flash messages
+        $('.message .close').on('click', function() {
+            $(this).closest('.message').transition('fade');
+        });
+    </script>
+</body>
+
+</html>

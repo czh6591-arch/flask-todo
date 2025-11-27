@@ -1,0 +1,129 @@
+<div class="ui segment todo-item" data-todo-id="{{ todo.id }}">
+    <div class="todo-header">
+        <div>
+            <h3 class="ui header">
+                {{ todo.title }}
+                <div class="sub header">Created by {{ todo.owner.username }}</div>
+            </h3>
+        </div>
+        <div>
+            <div class="ui horizontal list">
+                <div class="item">
+                    <div class="ui {% if todo.priority == 'High' %}red{% elif todo.priority == 'Medium' %}yellow{% else %}green{% endif %} label">
+                        {{ todo.priority }}
+                    </div>
+                </div>
+                <div class="item">
+                    <div class="ui label">
+                        {% if todo.deadline %}{{ todo.deadline.strftime('%Y-%m-%d %H:%M') }}{% else %}No deadline{% endif %}
+                    </div>
+                </div>
+                <div class="item">
+                    <div class="ui {% if todo.complete %}green{% else %}gray{% endif %} label">
+                        {{ 'Completed' if todo.complete else 'Not Complete' }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="progress-bar">
+        <div class="ui indicating progress {% if todo.progress == 100 %}success{% elif todo.progress > 50 %}warning{% else %}primary{% endif %}" 
+             data-value="{{ todo.progress }}" data-total="100">
+            <div class="bar"><div class="progress"></div></div>
+            <div class="label">Progress: {{ todo.progress|round(1) }}%</div>
+        </div>
+    </div>
+    
+    {% if todo.shares %}<div class="shared-users">
+        <strong>Shared with:</strong> 
+        {% for share in todo.shares %}
+            {{ share.user.username }}{% if not loop.last %}, {% endif %}
+            {% if todo.owner_id == current_user.id %}
+                <a href="{{ url_for('unshare_todo', todo_id=todo.id, user_id=share.user.id) }}" 
+                   class="ui tiny red button" style="margin-left: 5px;" 
+                   onclick="return confirm('Are you sure you want to unshare this task with {{ share.user.username }}?')">
+                    <i class="remove icon"></i>
+                </a>
+            {% endif %}
+        {% endfor %}
+    </div>{% endif %}
+    
+    <div class="todo-actions">
+        <div class="ui buttons">
+            {% if has_edit_permission(todo) %}
+            <a class="ui blue button" href="{{ url_for('update', todo_id=todo.id) }}">
+                <i class="checkmark icon"></i> Toggle Complete
+            </a>
+            <button type="button" class="ui button" onclick="toggleEditForm({{ todo.id }})">
+                <i class="edit icon"></i> Edit
+            </button>
+            {% endif %}
+            {% if todo.owner_id == current_user.id %}
+            <a class="ui red button" href="{{ url_for('delete', todo_id=todo.id) }}" 
+               onclick="return confirm('Are you sure you want to delete this task?')">
+                <i class="trash icon"></i> Delete
+            </a>
+            {% endif %}
+        </div>
+    </div>
+    
+    {% if has_edit_permission(todo) %}
+    <div id="edit-form-{{ todo.id }}" class="edit-form">
+        <form class="ui form" action="{{ url_for('edit_todo', todo_id=todo.id) }}" method="post">
+            <div class="three fields">
+                <div class="field">
+                    <label>Title</label>
+                    <input type="text" name="title" value="{{ todo.title }}" required>
+                </div>
+                <div class="field">
+                    <label>Priority</label>
+                    <select name="priority" class="ui dropdown">
+                        <option value="High" {% if todo.priority == 'High' %}selected{% endif %}>High</option>
+                        <option value="Medium" {% if todo.priority == 'Medium' %}selected{% endif %}>Medium</option>
+                        <option value="Low" {% if todo.priority == 'Low' %}selected{% endif %}>Low</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label>Deadline</label>
+                    <input type="datetime-local" name="deadline" 
+                           value="{{ todo.deadline.strftime('%Y-%m-%dT%H:%M') if todo.deadline else '' }}">
+                </div>
+            </div>
+            <div class="field">
+                <label>Progress (%)</label>
+                <input type="number" name="progress" min="0" max="100" value="{{ todo.progress }}" step="0.1">
+            </div>
+            <button class="ui green button" type="submit">
+                <i class="save icon"></i> Save Changes
+            </button>
+            <button type="button" class="ui button" onclick="toggleEditForm({{ todo.id }})">
+                <i class="cancel icon"></i> Cancel
+            </button>
+        </form>
+    </div>{% endif %}
+    
+    {% if todo.owner_id == current_user.id and all_users %}
+    <div class="ui form">
+        <form action="{{ url_for('share_todo', todo_id=todo.id) }}" method="post">
+            <div class="inline fields">
+                <div class="field">
+                    <select name="user_id" class="ui dropdown">
+                        <option value="">Select user to share with...</option>
+                        {% for user in all_users %}
+                            {% set already_shared = todo.shares | selectattr('user_id', 'equalto', user.id) | list | length > 0 %}
+                            {% if not already_shared %}
+                            <option value="{{ user.id }}">{{ user.username }}</option>
+                            {% endif %}
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="field">
+                    <button class="ui blue button" type="submit">
+                        <i class="share icon"></i> Share
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>{% endif %}
+</div>
