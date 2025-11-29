@@ -19,7 +19,7 @@
         <div class="ui right aligned menu">
             {% if current_user %}
                 <div class="item">
-                    Logged in as <strong>{{ User.query.get(current_user).username }}</strong>
+                    Logged in as <strong>{{ current_user.username }}</strong>
                 </div>
                 <a class="ui item" href="{{ url_for('logout') }}">Logout</a>
             {% else %}
@@ -146,7 +146,7 @@
                 <div class="ui small statistics">
                     <div class="statistic">
                         <div class="value">
-                            <strong>{{ User.query.get(todo.owner_id).username }}</strong>
+                            <strong>{{ todo.owner.username }}</strong>
                         </div>
                         <div class="label">Owner</div>
                     </div>
@@ -159,7 +159,7 @@
                     <a class="ui blue button" href="/update/{{ todo.id }}">Update Status</a>
                     
                     <!-- Only owner can delete or share the task -->
-                    {% if current_user == todo.owner_id %}
+                    {% if current_user.id == todo.owner_id %}
                     <a class="ui red button" href="/delete/{{ todo.id }}">Delete</a>
                     
                     <!-- Share Task Form -->

@@ -12,9 +12,6 @@ app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///db.sqlite'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 db = SQLAlchemy(app)
 
-# Inject datetime module into Jinja2 template environment
-app.jinja_env.globals.update(datetime=datetime)
-
 
 class User(db.Model):
     id = db.Column(db.Integer, primary_key=True)
@@ -64,11 +61,12 @@ def home():
         user = User.query.get(session['user_id'])
         # Get all todos for the user (owned and shared)
         owned_todos = Todo.query.filter_by(owner_id=user.id).all()
-        shared_todos = user.shared_todos.all()
+        shared_todos = user.shared_todos
         todo_list = owned_todos + shared_todos
     else:
         todo_list = []
-    return render_template("base.html", todo_list=todo_list, current_user=session.get('user_id'))
+        user = None
+    return render_template("base.html", todo_list=todo_list, current_user=user)
 
 
 @app.route('/register', methods=['GET', 'POST'])
