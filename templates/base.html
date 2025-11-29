@@ -7,38 +7,317 @@
     <title>Todo App</title>
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/semantic-ui@2.4.2/dist/semantic.min.css">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/semantic-ui@2.4.2/dist/semantic.min.js"></script>
 </head>
 
 <body>
     <div style="margin-top: 50px;" class="ui container">
         <h1 class="ui center aligned header">To Do App</h1>
+        
+        <!-- Authentication Status -->
+        <div class="ui right aligned menu">
+            {% if current_user %}
+                <div class="item">
+                    Logged in as <strong>{{ current_user.username }}</strong>
+                </div>
+                <a class="ui item" href="{{ url_for('logout') }}">Logout</a>
+            {% else %}
+                <a class="ui item" href="{{ url_for('login') }}">Login</a>
+                <a class="ui item" href="{{ url_for('register') }}">Register</a>
+            {% endif %}
+        </div>
 
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="ui {{ 'green' if category == 'success' else 'red' }} message">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- Add Todo Form (only for logged in users) -->
+        {% if current_user %}
         <form class="ui form" action="/add" method="post">
             <div class="field">
                 <label>Todo Title</label>
-                <input type="text" name="title" placeholder="Enter Todo..."><br>
+                <input type="text" name="title" placeholder="Enter Todo..." required><br>
+            </div>
+            <div class="field">
+                <label>Deadline</label>
+                <input type="datetime-local" name="deadline"><br>
+            </div>
+            <div class="field">
+                <label>Priority</label>
+                <div class="ui selection dropdown">
+                    <input type="hidden" name="priority">
+                    <i class="dropdown icon"></i>
+                    <div class="default text">Select Priority</div>
+                    <div class="menu">
+                        <div class="item" data-value="High">High</div>
+                        <div class="item" data-value="Medium">Medium</div>
+                        <div class="item" data-value="Low">Low</div>
+                    </div>
+                </div>
             </div>
             <button class="ui blue button" type="submit">Add</button>
         </form>
 
+        {% else %}
+        <div class="ui warning message">
+            Please <a href="{{ url_for('login') }}">login</a> or <a href="{{ url_for('register') }}">register</a> to add tasks.
+        </div>
+        {% endif %}
+
         <hr>
 
-        {% for todo in todo_list %}
-        <div class="ui segment">
-            <p class="ui big header">{{todo.id }} | {{ todo.title }}</p>
-
-            {% if todo.complete == False %}
-            <span class="ui gray label">Not Complete</span>
-            {% else %}
-            <span class="ui green label">Completed</span>
-            {% endif %}
-
-            <a class="ui blue button" href="/update/{{ todo.id }}">Update</a>
-            <a class="ui red button" href="/delete/{{ todo.id }}">Delete</a>
+        <!-- Sorting Controls -->
+        {% if current_user and todo_list %}
+        <div class="ui form">
+            <div class="inline fields">
+                <label>Sort by:</label>
+                <div class="field">
+                    <div class="ui radio checkbox">
+                        <input type="radio" name="sort" value="deadline" id="sort-deadline">
+                        <label for="sort-deadline">Deadline</label>
+                    </div>
+                </div>
+                <div class="field">
+                    <div class="ui radio checkbox">
+                        <input type="radio" name="sort" value="priority" id="sort-priority">
+                        <label for="sort-priority">Priority</label>
+                    </div>
+                </div>
+                <div class="field">
+                    <div class="ui radio checkbox">
+                        <input type="radio" name="sort" value="progress" id="sort-progress">
+                        <label for="sort-progress">Progress</label>
+                    </div>
+                </div>
+                <div class="field">
+                    <div class="ui radio checkbox">
+                        <input type="radio" name="sort" value="auto" id="sort-auto" checked>
+                        <label for="sort-auto">Auto (Smart)</label>
+                    </div>
+                </div>
+            </div>
         </div>
-        {% endfor %}
+        {% endif %}
+
+        <!-- Todo List -->
+        <div class="todo-list">
+            {% for todo in todo_list %}
+            <div class="ui segment todo-item" data-deadline="{{ todo.deadline.strftime('%Y-%m-%dT%H:%M') if todo.deadline else '' }}" 
+                 data-priority="{{ todo.priority }}" data-progress="{{ todo.progress }}">
+                <p class="ui big header">{{ todo.id }} | {{ todo.title }}</p>
+                
+                <div class="ui small statistics">
+                    {% if todo.deadline %}
+                    <div class="statistic">
+                        <div class="value">
+                            {{ todo.deadline.strftime('%Y-%m-%d %H:%M') }}
+                        </div>
+                        <div class="label">Deadline</div>
+                    </div>
+                    {% endif %}
+                    <div class="statistic">
+                        <div class="value">
+                            <span class="ui {{ 'red' if todo.priority == 'High' else 'yellow' if todo.priority == 'Medium' else 'green' }} label">{{ todo.priority }}</span>
+                        </div>
+                        <div class="label">Priority</div>
+                    </div>
+                    <div class="statistic">
+                        <div class="value">
+                            {{ todo.progress }}%
+                        </div>
+                        <div class="label">Progress</div>
+                    </div>
+                    <div class="statistic">
+                        <div class="value">
+                            <span class="ui {{ 'green' if todo.complete else 'gray' }} label">{{ 'Completed' if todo.complete else 'Not Complete' }}</span>
+                        </div>
+                        <div class="label">Status</div>
+                    </div>
+                </div>
+
+                <div class="ui small statistics">
+                    <div class="statistic">
+                        <div class="value">
+                            <strong>{{ todo.owner.username }}</strong>
+                        </div>
+                        <div class="label">Owner</div>
+                    </div>
+                </div>
+
+                <div class="ui divider"></div>
+
+                <!-- Task Actions -->
+                <div class="ui small buttons">
+                    <a class="ui blue button" href="/update/{{ todo.id }}">Update Status</a>
+                    
+                    <!-- Only owner can delete or share the task -->
+                    {% if current_user.id == todo.owner_id %}
+                    <a class="ui red button" href="/delete/{{ todo.id }}">Delete</a>
+                    
+                    <!-- Share Task Form -->
+                    <div class="ui floating dropdown button">
+                        Share
+                        <i class="dropdown icon"></i>
+                        <div class="menu">
+                            <form class="ui form" action="/share/{{ todo.id }}" method="post">
+                                <div class="field">
+                                    <input type="text" name="username" placeholder="Enter username..." required>
+                                </div>
+                                <button class="ui green button" type="submit">Share</button>
+                            </form>
+                            
+                            {% if todo.shared_with.count() > 0 %}
+                            <div class="ui divider"></div>
+                            <div class="header">Shared with:</div>
+                            {% for user in todo.shared_with %}
+                            <div class="item">
+                                {{ user.username }}
+                                <a href="/unshare/{{ todo.id }}/{{ user.id }}" class="ui right floated tiny red button">
+                                    Remove
+                                </a>
+                            </div>
+                            {% endfor %}
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
     </div>
+
+    <script>
+        // Initialize Semantic UI components
+        $('.ui.dropdown').dropdown();
+        $('.ui.checkbox').checkbox();
+
+        // Dynamic Sorting Engine
+        class SortingEngine {
+            constructor() {
+                this.sortBy = 'auto'; // default to auto-sort
+                this.todoList = document.querySelector('.todo-list');
+                this.todoItems = Array.from(document.querySelectorAll('.todo-item'));
+                
+                // Bind event listeners
+                this.bindEventListeners();
+                
+                // Initial sort
+                this.sortTodos();
+            }
+
+            bindEventListeners() {
+                const radioButtons = document.querySelectorAll('input[name="sort"]');
+                radioButtons.forEach(radio => {
+                    radio.addEventListener('change', (e) => {
+                        this.sortBy = e.target.value;
+                        this.sortTodos();
+                    });
+                });
+            }
+
+            sortTodos() {
+                let sortedTodos = [...this.todoItems];
+
+                switch (this.sortBy) {
+                    case 'deadline':
+                        sortedTodos.sort((a, b) => this.sortByDeadline(a, b));
+                        break;
+                    case 'priority':
+                        sortedTodos.sort((a, b) => this.sortByPriority(a, b));
+                        break;
+                    case 'progress':
+                        sortedTodos.sort((a, b) => this.sortByProgress(a, b));
+                        break;
+                    case 'auto':
+                    default:
+                        sortedTodos.sort((a, b) => this.autoSort(a, b));
+                        break;
+                }
+
+                // Reorder the DOM elements
+                this.todoList.innerHTML = '';
+                sortedTodos.forEach(todo => this.todoList.appendChild(todo));
+            }
+
+            sortByDeadline(a, b) {
+                const deadlineA = a.dataset.deadline ? new Date(a.dataset.deadline) : new Date(0);
+                const deadlineB = b.dataset.deadline ? new Date(b.dataset.deadline) : new Date(0);
+                return deadlineA - deadlineB;
+            }
+
+            sortByPriority(a, b) {
+                const priorityOrder = { 'High': 0, 'Medium': 1, 'Low': 2 };
+                return priorityOrder[a.dataset.priority] - priorityOrder[b.dataset.priority];
+            }
+
+            sortByProgress(a, b) {
+                return parseInt(a.dataset.progress) - parseInt(b.dataset.progress);
+            }
+
+            autoSort(a, b) {
+                // Calculate dynamic weights for each todo
+                const weightA = this.calculateWeight(a);
+                const weightB = this.calculateWeight(b);
+                
+                // Lower weight means higher priority
+                return weightA - weightB;
+            }
+
+            calculateWeight(todo) {
+                let weight = 0;
+                const now = new Date();
+
+                // Factor 1: Deadline (higher weight if closer to deadline)
+                if (todo.dataset.deadline) {
+                    const deadline = new Date(todo.dataset.deadline);
+                    const timeDiff = deadline - now;
+                    const daysDiff = timeDiff / (1000 * 60 * 60 * 24);
+                    
+                    // Weight increases exponentially as deadline approaches
+                    if (daysDiff < 0) {
+                        // Overdue tasks have highest priority
+                        weight += 1000;
+                    } else if (daysDiff < 1) {
+                        // Due within 24 hours
+                        weight += 800;
+                    } else if (daysDiff < 3) {
+                        // Due within 3 days
+                        weight += 600;
+                    } else if (daysDiff < 7) {
+                        // Due within 1 week
+                        weight += 400;
+                    } else {
+                        // Due in more than 1 week
+                        weight += 200;
+                    }
+                }
+
+                // Factor 2: Priority (High > Medium > Low)
+                const priorityWeights = { 'High': 300, 'Medium': 200, 'Low': 100 };
+                weight += priorityWeights[todo.dataset.priority];
+
+                // Factor 3: Progress (lower progress means higher priority)
+                const progress = parseInt(todo.dataset.progress);
+                weight += (100 - progress) * 5; // Weight decreases as progress increases
+
+                return weight;
+            }
+        }
+
+        // Initialize the sorting engine when the page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            new SortingEngine();
+        });
+    </script>
 </body>
 
 </html>
