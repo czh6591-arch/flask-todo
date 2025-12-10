@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/semantic-ui@2.4.2/dist/semantic.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/semantic-ui@2.4.2/dist/semantic.min.js"></script>
+</head>
+
+<body>
+    <div style="margin-top: 100px;" class="ui container">
+        <h1 class="ui center aligned header">Login</h1>
+        
+        {% with messages = get_flashed_messages() %}
+          {% if messages %}
+            {% for message in messages %}
+            <div class="ui negative message">
+                <p>{{ message }}</p>
+            </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <form class="ui form" action="/login" method="post">
+            <div class="field">
+                <label>Username</label>
+                <input type="text" name="username" placeholder="Enter Username..." required>
+            </div>
+            <div class="field">
+                <label>Password</label>
+                <input type="password" name="password" placeholder="Enter Password..." required>
+            </div>
+            <button class="ui blue button" type="submit">Login</button>
+        </form>
+        
+        <div style="margin-top: 20px;">
+            <p>Don't have an account? <a href="/register">Register here</a></p>
+        </div>
+    </div>
+</body>
+
+</html>
