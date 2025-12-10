@@ -6,37 +6,379 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Todo App</title>
 
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/semantic-ui@2.4.2/dist/semantic.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/semantic-ui@2.4.2/dist/semantic.min.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+        body {
+            background-color: #f5f5f5;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        .nav a {
+            margin-left: 15px;
+            text-decoration: none;
+            color: #2185d0;
+        }
+        .nav a:hover {
+            text-decoration: underline;
+        }
+        .flash {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+        }
+        .flash.success {
+            background-color: #d4f1d4;
+            color: #2d6a4f;
+        }
+        .flash.danger {
+            background-color: #ffe6e6;
+            color: #720909;
+        }
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .form-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        input[type="text"], input[type="password"], input[type="date"], select {
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        button {
+            padding: 8px 16px;
+            background-color: #2185d0;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover {
+            background-color: #1678c2;
+        }
+        button.secondary {
+            background-color: #6c757d;
+        }
+        button.secondary:hover {
+            background-color: #5a6268;
+        }
+        button.danger {
+            background-color: #db2828;
+        }
+        button.danger:hover {
+            background-color: #c11119;
+        }
+        .todo-list {
+            list-style: none;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 50px auto;
+            padding: 0 20px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            text-align: center;
+            flex: 1;
+            margin: 0;
+        }
+
+        .nav {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .nav a {
+            padding: 6px 12px;
+            background: #2185d0;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+        }
+
+        .nav a:hover {
+            background: #1678c2;
+        }
+
+        .nav span {
+            font-weight: bold;
+        }
+
+        .flash {
+            padding: 10px 15px;
+            margin: 10px 0;
+            border-radius: 4px;
+        }
+
+        .flash.success {
+            background: #e8f5e8;
+            color: #2c662d;
+            border: 1px solid #a3c293;
+        }
+
+        .flash.danger {
+            background: #ffe8e6;
+            color: #9f3a38;
+            border: 1px solid #e0b4b4;
+        }
+
+        form {
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            align-items: flex-end;
+        }
+
+        form label {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        form input, form select {
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+
+        form button, .actions button {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            background: #2185d0;
+            color: white;
+        }
+
+        form button:hover, .actions button:hover {
+            background: #1678c2;
+        }
+
+        button.danger {
+            background: #db2828;
+        }
+
+        button.danger:hover {
+            background: #d01919;
+        }
+
+        button.secondary {
+            background: #aaa;
+        }
+
+        button.secondary:hover {
+            background: #888;
+        }
+
+        .todo-item {
+            background: #fff;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 4px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .todo-item.completed {
+            opacity: 0.7;
+        }
+
+        .todo-item.completed .todo-title {
+            text-decoration: line-through;
+        }
+        .todo-content {
+            flex: 1;
+            margin-right: 15px;
+        }
+        .todo-title {
+            font-size: 18px;
+            margin-bottom: 5px;
+        }
+        .todo-meta {
+            font-size: 12px;
+            color: #666;
+            display: flex;
+            gap: 15px;
+        }
+        .priority-high {
+            color: #db2828;
+            font-weight: bold;
+        }
+        .priority-medium {
+            color: #fbbd08;
+            font-weight: bold;
+        }
+        .priority-low {
+            color: #21ba45;
+            font-weight: bold;
+        }
+        .actions {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+        .share-form {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid #eee;
+        }
+    </style>
 </head>
 
 <body>
-    <div style="margin-top: 50px;" class="ui container">
-        <h1 class="ui center aligned header">To Do App</h1>
-
-        <form class="ui form" action="/add" method="post">
-            <div class="field">
-                <label>Todo Title</label>
-                <input type="text" name="title" placeholder="Enter Todo..."><br>
+    <div class="container">
+        <div class="header">
+            <h1>To Do App</h1>
+            <!-- User Navigation -->
+            <div class="nav">
+                {% if current_user %}
+                    <span>Welcome, {{ current_user.username }}!</span>
+                    <a href="{{ url_for('logout') }}">Logout</a>
+                {% else %}
+                    <a href="{{ url_for('login') }}">Login</a>
+                    <a href="{{ url_for('register') }}">Register</a>
+                {% endif %}
             </div>
-            <button class="ui blue button" type="submit">Add</button>
-        </form>
+        </div>
 
-        <hr>
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="flash {{ 'success' if 'successfully' in message else 'danger' }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- Add Todo Form -->
+        {% if current_user %}
+        <form action="/add" method="post">
+            <div class="form-group">
+                <div style="display: flex; flex-direction: column; gap: 5px; min-width: 300px;">
+                    <label>Todo Title</label>
+                    <input type="text" name="title" placeholder="Enter Todo..." required style="width: 100%;">
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 5px; min-width: 150px;">
+                    <label>Priority</label>
+                    <select name="priority">
+                        <option value="High">High</option>
+                        <option value="Medium" selected>Medium</option>
+                        <option value="Low">Low</option>
+                    </select>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 5px; min-width: 200px;">
+                    <label>Deadline (Optional)</label>
+                    <input type="datetime-local" name="deadline">
+                </div>
+                <button type="submit" style="align-self: flex-end;">Add</button>
+            </div>
+        </form>
+        {% else %}
+        <div class="flash success">
+            Please login to create and manage your tasks.
+        </div>
+        {% endif %}
+
+        <hr style="margin: 20px 0; border: none; border-top: 1px solid #eee;">
 
         {% for todo in todo_list %}
-        <div class="ui segment">
-            <p class="ui big header">{{todo.id }} | {{ todo.title }}</p>
+        <div class="todo-item {{ 'completed' if todo.complete else '' }}">
+            <div class="todo-content">
+                <div class="todo-title">
+                    {{todo.id }} | {{ todo.title }}
+                    <span style="float: right; font-size: 14px; color: #666;">
+                        Owner: {{ todo.owner.username }}
+                    </span>
+                </div>
+                <div class="todo-meta">
+                    {% if todo.complete == False %}
+                    <span>Status: Not Complete</span>
+                    {% else %}
+                    <span>Status: Completed</span>
+                    {% endif %}
+                    
+                    <span class="priority-{{ todo.priority|lower }}">Priority: {{ todo.priority }}</span>
+                    
+                    {% if todo.deadline %}
+                    <span>Deadline: {{ todo.deadline.strftime('%Y-%m-%d %H:%M') }}</span>
+                    {% endif %}
+                </div>
 
-            {% if todo.complete == False %}
-            <span class="ui gray label">Not Complete</span>
-            {% else %}
-            <span class="ui green label">Completed</span>
-            {% endif %}
+                {% if current_user and todo.owner_id == current_user.id and todo.shares %}
+                <div style="margin-top: 10px; font-size: 12px;">
+                    <strong>Shared with:</strong>
+                    {% for share in todo.shares %}
+                    <span style="background: #eee; padding: 2px 6px; border-radius: 4px; margin: 0 3px;">
+                        {{ share.user.username }}
+                        <a href="/unshare/{{ todo.id }}/{{ share.user.id }}" style="margin-left: 4px; text-decoration: none; color: #db2828;">x</a>
+                    </span>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
 
-            <a class="ui blue button" href="/update/{{ todo.id }}">Update</a>
-            <a class="ui red button" href="/delete/{{ todo.id }}">Delete</a>
+            <div class="actions">
+                {% if current_user and (todo.owner_id == current_user.id or todo.shares | selectattr('user_id', 'equalto', current_user.id) | list | length > 0) %}
+                <a href="/update/{{ todo.id }}"><button type="button">Update</button></a>
+                {% endif %}
+                
+                {% if current_user and todo.owner_id == current_user.id %}
+                <a href="/delete/{{ todo.id }}"><button type="button" class="danger">Delete</button></a>
+                {% endif %}
+            </div>
         </div>
+        
+        {% if current_user and todo.owner_id == current_user.id %}
+        <div class="share-form">
+            <form action="/share/{{ todo.id }}" method="post" style="display: flex; gap: 5px; align-items: center;">
+                <input type="text" name="username" placeholder="Username to share with..." required style="flex: 1; max-width: 300px;">
+                <button type="submit" class="secondary">Share</button>
+            </form>
+        </div>
+        {% endif %}
         {% endfor %}
     </div>
 </body>

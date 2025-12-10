@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f5f5;
+            margin: 0;
+            padding: 50px 20px;
+        }
+        
+        .container {
+            max-width: 400px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            text-align: center;
+            margin: 0 0 30px 0;
+        }
+        
+        .flash {
+            padding: 10px 15px;
+            margin: 10px 0;
+            border-radius: 4px;
+        }
+        
+        .flash.error {
+            background: #ffe8e6;
+            color: #9f3a38;
+            border: 1px solid #e0b4b4;
+        }
+        
+        .flash.success {
+            background: #f0f9f4;
+            color: #2c662d;
+            border: 1px solid #96d3b1;
+        }
+        
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        form .field {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        
+        form label {
+            font-weight: bold;
+        }
+        
+        form input {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: stretch;
+        }
+        
+        button {
+            padding: 10px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        
+        button.primary {
+            background: #2185d0;
+            color: white;
+            flex: 1;
+        }
+        
+        button.primary:hover {
+            background: #1678c2;
+        }
+        
+        button.secondary {
+            background: #aaa;
+            color: white;
+            flex: 1;
+        }
+        
+        button.secondary:hover {
+            background: #888;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Register</h1>
+        
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="flash {{ 'error' if 'exists' in message else 'success' }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form action="/register" method="post">
+            <div class="field">
+                <label>Username</label>
+                <input type="text" name="username" placeholder="Choose a username" required>
+            </div>
+            <div class="field">
+                <label>Password</label>
+                <input type="password" name="password" placeholder="Choose a password" required>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="primary">Register</button>
+                <button type="button" class="secondary" onclick="window.location.href='/login'">Login</button>
+            </div>
+        </form>
+    </div>
+</body>
+</html>
